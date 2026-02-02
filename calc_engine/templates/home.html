@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        Upload Input File
+    </div>
+    <div class="card-body">
+        <p class="card-text">Upload a CSV or Excel file containing the employee data to run the projection.</p>
+        <form method="post" enctype="multipart/form-data" class="row g-3">
+            {% csrf_token %}
+            <div class="col-auto">
+                {{ form.input_file }}
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-success">Process</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        Execution History
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Job ID</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Files</th>
+                    <th>Log</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td>{{ job.id|stringformat:"s"|slice:":8" }}...</td>
+                    <td>{{ job.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <span
+                            class="badge {% if job.status == 'COMPLETED' %}bg-success{% elif job.status == 'FAILED' %}bg-danger{% else %}bg-warning{% endif %}">
+                            {{ job.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'download_file' job.id 'input' %}"
+                            class="btn btn-sm btn-outline-secondary">Input</a>
+                        {% if job.output_file %}
+                        <a href="{% url 'download_file' job.id 'output' %}" class="btn btn-sm btn-primary">Output</a>
+                        {% endif %}
+                    </td>
+                    <td><small class="text-muted">{{ job.log|truncatechars:50 }}</small></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No executions yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
